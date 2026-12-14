@@ -1,0 +1,23 @@
+name: ssh-rdp-gateway
+
+services:
+
+  linux-server-1:
+    build: ./machines/ssh-server
+    image: ssh-rdp-target:local
+    hostname: linux-server-1
+
+    environment:
+      NPA_PASSWORD: "${SSH1_NPA_PASSWORD:?SSH1_NPA_PASSWORD is required}"
+
+    networks:
+      - ssh1-network
+
+    init: true
+    restart: unless-stopped
+
+networks:
+
+  ssh1-network:
+    driver: bridge
+    internal: true
