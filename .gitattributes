@@ -1,0 +1,28 @@
+# Automatically detect text files
+* text=auto
+
+# Linux shell scripts
+*.sh text eol=lf
+
+# Docker configuration files
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Database configuration
+*.sql text eol=lf
+
+# LDAP configuration
+*.ldif text eol=lf
+*.template text eol=lf
+
+# Environment template
+.env.example text eol=lf
+
+# Documentation
+*.md text eol=lf
+
+# Binary image files
+*.png binary
+*.jpg binary
+*.jpeg binary
