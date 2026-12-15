@@ -42,4 +42,44 @@ The SSH target is built using Ubuntu 24.04 and OpenSSH.
 - Repository configuration: Completed
 - Credential management: Completed
 - Linux SSH Server 1: Implemented
-- Remaining infrastructure: Planned
+- Linux SSH Server 2: Implemented
+- Linux RDP Desktop: Planned
+- LDAP authentication: Planned
+- PostgreSQL and RBAC: Planned
+- Apache Guacamole: Planned
+
+## Multi-Target SSH Architecture
+
+Both SSH target containers are provisioned from a
+shared Ubuntu 24.04 image containing OpenSSH.
+
+Each container maintains an independent:
+
+- Hostname
+- Runtime credential
+- SSH host key pair
+- Writable filesystem
+- Network namespace
+- Docker bridge network
+
+### Image Reusability
+
+A single Dockerfile is maintained for both SSH
+targets to reduce code duplication and simplify
+dependency maintenance.
+
+### Network Segmentation
+
+Each target is attached to a separate internal
+Docker network.
+
+This limits unnecessary connectivity between
+target machines and reduces lateral movement risk.
+
+The future guacd service will connect to both
+networks to provide centralized SSH access.
+
+### Credential Isolation
+
+Both targets use the local ssh_npa account with
+independently generated runtime passwords.

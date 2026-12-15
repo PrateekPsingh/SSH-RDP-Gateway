@@ -16,8 +16,26 @@ services:
     init: true
     restart: unless-stopped
 
+  linux-server-2:
+    build: ./machines/ssh-server
+    image: ssh-rdp-target:local
+    hostname: linux-server-2
+
+    environment:
+      NPA_PASSWORD: "${SSH2_NPA_PASSWORD:?SSH2_NPA_PASSWORD is required}"
+
+    networks:
+      - ssh2-network
+
+    init: true
+    restart: unless-stopped
+
 networks:
 
   ssh1-network:
+    driver: bridge
+    internal: true
+
+  ssh2-network:
     driver: bridge
     internal: true
