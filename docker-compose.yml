@@ -96,6 +96,52 @@ services:
 
     restart: unless-stopped
 
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    hostname: guacamole
+
+    environment:
+      GUACD_HOSTNAME: guacd
+      GUACD_PORT: "4822"
+
+      POSTGRESQL_ENABLED: "true"
+      POSTGRESQL_HOSTNAME: postgres
+      POSTGRESQL_PORT: "5432"
+      POSTGRESQL_DATABASE: guacamole_db
+      POSTGRESQL_USERNAME: guacamole_user
+      POSTGRESQL_PASSWORD: "${GUAC_DB_PASSWORD:?GUAC_DB_PASSWORD is required}"
+      POSTGRESQL_AUTO_CREATE_ACCOUNTS: "true"
+
+      LDAP_ENABLED: "true"
+      LDAP_HOSTNAME: ldap
+      LDAP_PORT: "389"
+      LDAP_ENCRYPTION_METHOD: none
+      LDAP_USER_BASE_DN: "ou=users,dc=gateway,dc=local"
+      LDAP_USERNAME_ATTRIBUTE: uid
+      LDAP_GROUP_BASE_DN: "ou=groups,dc=gateway,dc=local"
+      LDAP_GROUP_NAME_ATTRIBUTE: cn
+      LDAP_GROUP_SEARCH_FILTER: "(objectClass=groupOfNames)"
+      LDAP_MEMBER_ATTRIBUTE: member
+      LDAP_MEMBER_ATTRIBUTE_TYPE: dn
+
+      EXTENSION_PRIORITY: "ldap, postgresql"
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    networks:
+      - frontend-network
+      - guac-network
+      - ldap-network
+      - db-network
+
+    depends_on:
+      - guacd
+      - postgres
+      - ldap
+
+    restart: unless-stopped
+
 networks:
 
   ssh1-network:
@@ -121,6 +167,9 @@ networks:
   guac-network:
     driver: bridge
     internal: true
+  
+  frontend-network:
+    driver: bridge
 
 volumes:
   ldap-data:

@@ -37,16 +37,6 @@ The SSH target is built using Ubuntu 24.04 and OpenSSH.
 - Private Docker network.
 - No externally published SSH ports.
 
-## Implementation Status
-
-- Repository configuration: Completed
-- Credential management: Completed
-- Linux SSH Server 1: Implemented
-- Linux SSH Server 2: Implemented
-- Linux RDP Desktop: Planned
-- LDAP authentication: Planned
-- PostgreSQL and RBAC: Planned
-- Apache Guacamole: Planned
 
 ## Multi-Target SSH Architecture
 
@@ -187,3 +177,31 @@ for Apache Guacamole.
 
 LDAP remains responsible for centralized employee
 authentication and group membership management.
+
+## Apache Guacamole Web Application
+
+Apache Guacamole provides browser-based access
+to remote SSH and RDP machines.
+
+### Implementation
+
+- Official guacamole/guacamole:1.6.0 image.
+- LDAP-based employee authentication.
+- PostgreSQL-backed application storage.
+- Automatic application account creation.
+- LDAP group membership integration.
+- Internal communication with guacd.
+- Localhost-only web portal exposure.
+- Separate frontend and backend networks.
+
+### Responsibilities
+
+- Employee authentication.
+- Application authorization.
+- Remote connection management.
+- Browser-based remote session access.
+- Authentication and connection auditing.
+
+The Guacamole web application does not require
+direct access to the target machine networks.
+Remote protocol communication is handled by guacd.
