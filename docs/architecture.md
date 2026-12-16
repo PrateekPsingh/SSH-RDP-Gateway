@@ -119,3 +119,44 @@ and an ephemeral container filesystem.
 Production deployments should use managed certificates,
 persistent storage where required and secure secret
 management.
+
+## Centralized Identity Management
+
+OpenLDAP provides centralized user authentication
+and group membership management.
+
+The service uses a prebuilt OpenLDAP Docker image
+to reduce custom implementation and maintenance.
+
+Base DN: dc=gateway,dc=local
+
+### Users
+
+- Bob: uid=bob
+- Alice: uid=alice
+
+### Groups
+
+- SSH Users: Bob
+- Desktop Users: Alice
+
+Directory entries are defined using LDIF.
+
+Employee passwords are configured using LDAP
+password management utilities.
+
+LDAP data and configuration are persisted using
+Docker named volumes.
+
+The LDAP service is connected to an internal
+Docker network without published host ports.
+
+### Limitations
+
+This is a local demonstration environment using
+an older OpenLDAP image and unencrypted internal
+LDAP communication.
+
+Production deployments require a maintained image,
+verified TLS, stronger secret management and
+appropriate directory access controls.

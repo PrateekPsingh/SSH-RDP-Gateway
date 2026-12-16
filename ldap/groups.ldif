@@ -1,0 +1,29 @@
+dn: ou=users,dc=gateway,dc=local
+objectClass: organizationalUnit
+ou: users
+
+dn: ou=groups,dc=gateway,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=bob,ou=users,dc=gateway,dc=local
+objectClass: inetOrgPerson
+uid: bob
+cn: Bob
+sn: User
+
+dn: uid=alice,ou=users,dc=gateway,dc=local
+objectClass: inetOrgPerson
+uid: alice
+cn: Alice
+sn: User
+
+dn: cn=SSH Users,ou=groups,dc=gateway,dc=local
+objectClass: groupOfNames
+cn: SSH Users
+member: uid=bob,ou=users,dc=gateway,dc=local
+
+dn: cn=Desktop Users,ou=groups,dc=gateway,dc=local
+objectClass: groupOfNames
+cn: Desktop Users
+member: uid=alice,ou=users,dc=gateway,dc=local

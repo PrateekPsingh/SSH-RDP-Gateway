@@ -45,6 +45,26 @@ services:
 
     init: true
     restart: unless-stopped
+  
+  ldap:
+    image: osixia/openldap:1.5.0
+    hostname: ldap
+
+    environment:
+      LDAP_ORGANISATION: "SSH RDP Gateway"
+      LDAP_DOMAIN: "gateway.local"
+      LDAP_ADMIN_PASSWORD: "${LDAP_ADMIN_PASSWORD:?LDAP_ADMIN_PASSWORD is required}"
+      LDAP_CONFIG_PASSWORD: "${LDAP_ADMIN_PASSWORD:?LDAP_ADMIN_PASSWORD is required}"
+      LDAP_TLS: "false"
+
+    volumes:
+      - ldap-data:/var/lib/ldap
+      - ldap-config:/etc/ldap/slapd.d
+
+    networks:
+      - ldap-network
+
+    restart: unless-stopped
 
 networks:
 
@@ -59,3 +79,11 @@ networks:
   rdp-network:
     driver: bridge
     internal: true
+    
+  ldap-network:
+    driver: bridge
+    internal: true
+
+volumes:
+  ldap-data:
+  ldap-config:
