@@ -65,6 +65,18 @@ services:
       - ldap-network
 
     restart: unless-stopped
+  
+  guacd:
+    image: guacamole/guacd:1.6.0
+    hostname: guacd
+
+    networks:
+      - guac-network
+      - ssh1-network
+      - ssh2-network
+      - rdp-network
+
+    restart: unless-stopped
 
   postgres:
     image: postgres:17-alpine
@@ -103,6 +115,10 @@ networks:
     internal: true
   
   db-network:
+    driver: bridge
+    internal: true
+  
+  guac-network:
     driver: bridge
     internal: true
 
