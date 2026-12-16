@@ -83,3 +83,39 @@ networks to provide centralized SSH access.
 
 Both targets use the local ssh_npa account with
 independently generated runtime passwords.
+
+## Linux RDP Desktop
+
+The graphical desktop target is provisioned using
+Ubuntu 24.04, XFCE, XRDP and Xorg.
+
+### Design Decisions
+
+- XFCE provides a lightweight graphical environment.
+- XRDP enables remote graphical access over TCP 3389.
+- PAM provides local Linux authentication.
+- D-Bus supports inter-process communication.
+- A restricted non-personal account (rdp_npa)
+  provides target-machine access.
+- Credentials are injected at container startup.
+- Direct root login through RDP is disabled.
+- TLS certificates are generated at runtime.
+- The desktop is attached to a dedicated internal
+  Docker network.
+
+### Development Verification
+
+The desktop was successfully accessed using Windows
+Remote Desktop through a temporary localhost-only
+port mapping.
+
+The temporary mapping is removed after verification
+to preserve gateway-based access isolation.
+
+### Limitations
+
+The local lab uses a self-signed TLS certificate
+and an ephemeral container filesystem.
+Production deployments should use managed certificates,
+persistent storage where required and secure secret
+management.

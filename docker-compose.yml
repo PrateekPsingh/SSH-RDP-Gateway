@@ -30,6 +30,22 @@ services:
     init: true
     restart: unless-stopped
 
+  linux-desktop:
+    build: ./machines/desktop
+    image: ssh-rdp-desktop:local
+    hostname: linux-desktop
+
+    environment:
+      NPA_PASSWORD: "${RDP_NPA_PASSWORD:?RDP_NPA_PASSWORD is required}"
+
+    networks:
+      - rdp-network
+
+    shm_size: "256m"
+
+    init: true
+    restart: unless-stopped
+
 networks:
 
   ssh1-network:
@@ -37,5 +53,9 @@ networks:
     internal: true
 
   ssh2-network:
+    driver: bridge
+    internal: true
+
+  rdp-network:
     driver: bridge
     internal: true
