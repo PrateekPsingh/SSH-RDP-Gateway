@@ -66,6 +66,24 @@ services:
 
     restart: unless-stopped
 
+  postgres:
+    image: postgres:17-alpine
+    hostname: postgres
+
+    environment:
+      POSTGRES_DB: guacamole_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD is required}"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    networks:
+      - db-network
+
+    restart: unless-stopped
+
 networks:
 
   ssh1-network:
@@ -83,7 +101,12 @@ networks:
   ldap-network:
     driver: bridge
     internal: true
+  
+  db-network:
+    driver: bridge
+    internal: true
 
 volumes:
   ldap-data:
   ldap-config:
+  postgres-data:

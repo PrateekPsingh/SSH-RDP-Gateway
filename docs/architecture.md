@@ -160,3 +160,30 @@ LDAP communication.
 Production deployments require a maintained image,
 verified TLS, stronger secret management and
 appropriate directory access controls.
+
+## PostgreSQL Database
+
+PostgreSQL provides persistent application storage
+for Apache Guacamole.
+
+### Implementation
+
+- Official PostgreSQL 17 Alpine Docker image.
+- Dedicated PostgreSQL container for the gateway.
+- Guacamole database schema generated using the
+  official Guacamole initialization utility.
+- Dedicated guacamole_user application account.
+- Restricted database permissions.
+- Persistent Docker named volume.
+- Isolated internal database network.
+- No published database port.
+
+### Responsibilities
+
+- Remote connection configurations.
+- Connection parameters.
+- User and group permissions.
+- Authentication and connection history.
+
+LDAP remains responsible for centralized employee
+authentication and group membership management.
