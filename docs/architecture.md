@@ -205,3 +205,103 @@ to remote SSH and RDP machines.
 The Guacamole web application does not require
 direct access to the target machine networks.
 Remote protocol communication is handled by guacd.
+
+## LDAP-Based Authorization and NPA Integration
+
+Apache Guacamole provides a centralized gateway for accessing
+SSH and RDP resources through a web browser.
+
+### Authentication and Authorization Flow
+
+1. Employees authenticate to Guacamole using their individual
+   LDAP credentials.
+2. Guacamole retrieves the authenticated user's LDAP group
+   memberships.
+3. LDAP groups are mapped to corresponding PostgreSQL-backed
+   user groups.
+4. Connection permissions determine which remote machines
+   are available to the authenticated user.
+5. Guacd establishes remote connections using predefined
+   Non-Personal Accounts (NPAs).
+
+### Role-Based Access Control
+
+| User | LDAP Group | Authorized Resources |
+|---|---|---|
+| Bob | SSH Users | Linux SSH Server 1, Linux SSH Server 2 |
+| Alice | Desktop Users | Linux RDP Desktop |
+
+### Non-Personal Account Integration
+
+| Target Machine | Protocol | Target Account |
+|---|---|---|
+| linux-server-1 | SSH | ssh_npa |
+| linux-server-2 | SSH | ssh_npa |
+| linux-desktop | RDP | rdp_npa |
+
+Employees authenticate using their personal LDAP identities,
+while remote connections use predefined NPA credentials.
+
+Each target machine has independent credentials.
+
+### LDAP Access Control
+
+The default OpenLDAP access control rules restricted users
+to reading their own directory entries, preventing LDAP
+group discovery.
+
+A targeted ACL was applied to allow authenticated users
+read-only access to the groups organizational unit while
+preserving password protection and administrative write
+permissions.
+
+The ACL configuration is retained in the persistent
+ldap-config Docker volume.
+
+### Dynamic Group Membership
+
+Employee access is managed centrally through LDAP group
+memberships.
+
+Dynamic authorization was verified by temporarily adding
+Bob to the Desktop Users group and confirming RDP access
+after fresh authentication.
+
+Bob was subsequently removed from the group, restoring
+his original SSH-only access.
+
+No individual permission changes in Guacamole or service
+restarts were required.
+
+Existing active sessions are not guaranteed to terminate
+immediately following membership revocation.
+
+### Authorization Architecture
+
+```mermaid
+flowchart TD
+    B[Bob] --> G[Apache Guacamole]
+    A[Alice] --> G
+
+    G -->|Authentication and group discovery| L[OpenLDAP]
+    G -->|Connection permissions| P[PostgreSQL]
+
+    L --> S[SSH Users]
+    L --> D[Desktop Users]
+
+    G -->|Authorized connections| GD[Guacd]
+
+    GD -->|SSH - ssh_npa| S1[Linux SSH Server 1]
+    GD -->|SSH - ssh_npa| S2[Linux SSH Server 2]
+    GD -->|RDP - rdp_npa| R[Linux RDP Desktop]
+```
+
+### Design Benefits
+
+- Centralized employee authentication.
+- Group-based access management.
+- Separation of employee and target machine identities.
+- Independent target machine credentials.
+- Dynamic access provisioning and revocation.
+- Reduced administrative overhead.
+- Isolated remote target networks.
